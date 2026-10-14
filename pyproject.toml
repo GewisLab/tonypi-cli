@@ -1,19 +1,20 @@
 [project]
 name = "tonypi_cli"
-version = "0.1.0"
-description = "Gewis Lab - Interactive Learning CLI for TonyPi Robot"
+version = "0.2.0"
+description = "Gewis Lab - TonyPi Interactive Learning CLI (Bayesian Optimization + Laya local decision model)"
 authors = [{name = "Gewis Lab", email = "tonypi@gewislab.com"}]
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-keywords = ["tonypi", "robot", "interactive-learning", "bayesian-optimization"]
+keywords = ["tonypi", "robot", "interactive-learning", "bayesian-optimization", "laya"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
@@ -22,19 +23,16 @@ dependencies = [
     "rich>=13.0.0",
     "numpy>=1.24.0",
     "scikit-learn>=1.3.0",
-    "scikit-optimize>=0.9.0",
-    "pandas>=2.0.0",
+    "scipy>=1.10.0",
     "pyyaml>=6.0",
-    "pydantic>=2.0.0",
     "click>=8.0.0",
+    "laya>=0.3.20",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0.0",
     "pytest-cov>=4.0.0",
-    "black>=23.0.0",
-    "ruff>=0.1.0",
 ]
 
 [project.scripts]
@@ -46,6 +44,13 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["tonypi_cli"]
+# 模型权重放仓库根 laya_models/ (不随仓库分发, 单独从 HuggingFace 下载, 见 README),
+# ActionGroups 是数据资产, 都不打进 wheel (本地 editable 安装直接用仓库内路径)
+exclude = [
+    "tonypi_cli/ActionGroups/*",
+    "tonypi_cli/tests/*",
+    "**/__pycache__/*",
+]
 
 [tool.ruff]
 line-length = 100
@@ -56,5 +61,5 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "C4"]
 ignore = ["E501"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tonypi_cli/tests"]
 python_files = ["test_*.py"]
